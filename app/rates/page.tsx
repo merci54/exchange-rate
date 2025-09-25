@@ -10,21 +10,28 @@ import RatesList from "@/components/RatesList/RatesList";
 import { useEffect, useState } from "react";
 
 export default function RatesPage() {
-  const { baseCurrency, rates, setRates } = useCurrencyStore();
+  const { baseCurrency, rates, setRates, hasHydrated } = useCurrencyStore();
   const [isError, setIsError] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
+    if (!hasHydrated || !baseCurrency) return;
+
     const getLatestRates = async () => {
       try {
+        setIsLoading(true);
         setIsError(false);
         const defRates = await latestRates(baseCurrency);
         setRates(defRates);
       } catch {
         setIsError(true);
+      } finally {
+        setIsLoading(false);
       }
     };
+
     getLatestRates();
-  }, [baseCurrency, setRates]);
+  }, [baseCurrency, setRates, hasHydrated]);
 
   const filteredRates = rates
     ?.filter(([key]) => key !== baseCurrency)
@@ -40,9 +47,11 @@ export default function RatesPage() {
             title={`$ $ $ Current exchange rate for 1 ${baseCurrency} $ $ $`}
           />
 
-          {filteredRates && filteredRates.length > 0 && (
+          {!isLoading && filteredRates && filteredRates.length > 0 && (
             <RatesList rates={filteredRates} />
           )}
+
+          {isLoading && <Heading title="Loading rates..." />}
 
           {isError && (
             <Heading

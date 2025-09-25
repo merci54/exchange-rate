@@ -1,4 +1,5 @@
 import axios from "axios";
+import { nextServer } from "./api";
 
 interface Coordinates {
   latitude: number;
@@ -25,13 +26,12 @@ export const getUserInfo = async ({
   latitude,
   longitude,
 }: Coordinates): Promise<OpenCageResponse> => {
-  const apiKey = process.env.NEXT_PUBLIC_OPENCAGE_API_KEY;
-  const urlPosition = `https://api.opencagedata.com/geocode/v1/json?q=${latitude}+${longitude}`;
-
-  const { data } = await axios.get<OpenCageResponse>(urlPosition, {
+  const { data } = await nextServer.get<OpenCageResponse>("/location", {
     params: {
-      key: apiKey,
-      language: "en",
+      params: {
+        lat: latitude,
+        lng: longitude,
+      },
     },
   });
 
